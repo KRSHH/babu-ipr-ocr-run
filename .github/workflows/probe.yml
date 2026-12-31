@@ -1,0 +1,13 @@
+name: Portal Probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: curl test
+        run: |
+          curl -sS -m 25 -o /tmp/form.html -w "eoffice_form http=%{http_code} time=%{time_total} size=%{size_download}\n" -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" "https://services.eoffice.gov.in/IPRSTATUS/IAS/IPRFiledSearch" || echo "curl_failed rc=$?"
+          curl -sS -m 15 -o /dev/null -w "google http=%{http_code} time=%{time_total}\n" https://www.google.com || echo "google_failed rc=$?"
+          curl -sS -m 20 -o /dev/null -w "mea http=%{http_code} time=%{time_total}\n" -A "Mozilla/5.0" "https://www.mea.gov.in/ipr-of-ifs-officers" || echo "mea_failed rc=$?"
