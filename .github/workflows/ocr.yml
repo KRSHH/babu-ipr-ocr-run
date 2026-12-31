@@ -1,0 +1,49 @@
+name: IPR OCR Shards
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "comma-separated shard ids"
+        required: true
+        default: "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.set.outputs.shards }}
+    steps:
+      - id: set
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          xs = [int(x.strip()) for x in os.environ["SHARDS"].split(",") if x.strip()]
+          print("shards=" + json.dumps(xs))
+          PY
+        env:
+          SHARDS: ${{ inputs.shards }}
+  ocr:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install OCR deps
+        run: pip install --quiet "indra-ocr>=1.2.0" pymupdf requests beautifulsoup4 lxml
+      - name: Run OCR shard ${{ matrix.shard }}
+        run: python3 scripts/ocr_shard.py --shard ${{ matrix.shard }}
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ocr-shard-${{ matrix.shard }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: warn
