@@ -200,10 +200,10 @@ def main():
     ap.add_argument("--shard", type=int, required=True)
     args = ap.parse_args()
     shard = args.shard
-    tasks_map = json.loads((ROOT / "manifests/table_tasks_by_shard.json").read_text())
+    tasks_map = json.loads((ROOT / "manifests/tables_tasks_by_shard.json").read_text())
     my_tasks = set(tasks_map[str(shard)])
     items = []
-    with gzip.open(ROOT / "manifests/table_items.jsonl.gz", "rt", encoding="utf-8") as f:
+    with gzip.open(ROOT / "manifests/tables_items.jsonl.gz", "rt", encoding="utf-8") as f:
         for line in f:
             r = json.loads(line)
             if r["task_key"] in my_tasks:
