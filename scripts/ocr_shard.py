@@ -219,8 +219,8 @@ def main():
     ap.add_argument("--shard", type=int, required=True)
     args = ap.parse_args()
     shard = args.shard
-    tasks_map = json.loads((ROOT / "manifests/ocr_tasks_by_shard.json").read_text())
-    my_tasks = set(tasks_map[str(shard)])
+    tasks_map = {int(k): v for k, v in json.loads((ROOT / "manifests/ocr_tasks_by_shard.json").read_text()).items()}
+    my_tasks = set(tasks_map[shard])
     items = []
     with gzip.open(ROOT / "manifests/ocr_items.jsonl.gz", "rt", encoding="utf-8") as f:
         for line in f:
